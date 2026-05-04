@@ -3,28 +3,58 @@
 <head>
     <meta charset="UTF-8" />
     <title th:text="${artwork.id} != null ? 'Edit Artwork' : 'New Artwork'">Artwork Form</title>
-    <style>.error{color:red;} label{display:block;margin-top:8px;} input, button{margin-top:4px;}</style>
+    <link rel="stylesheet" th:href="@{/css/artwork.css}" />
 </head>
 <body>
 <h1 th:text="${artwork.id} != null ? 'Edit Artwork' : 'Add New Artwork'"></h1>
 
-<form th:action="${artwork.id} != null ? @{/artworks/{id}(id=${artwork.id})} : @{/artworks}"
-      th:object="${artwork}" method="post">
-    <label for="title">Title</label>
-    <input type="text" id="title" th:field="*{title}" />
-    <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+<form th:action="${artwork.id == null ? '/artworks' : '/artworks/' + artwork.id}"
+      th:object="${artwork}"
+      method="post"
+      enctype="multipart/form-data">
+    <input type="hidden" th:field="*{coverImage}" />
 
-    <label for="artist">Artist</label>
-    <input type="text" id="artist" th:field="*{artist}" />
-    <div class="error" th:if="${#fields.hasErrors('artist')}" th:errors="*{artist}"></div>
+    <div class="form-row">
+        <label for="title">Title</label>
+        <input type="text" id="title" th:field="*{title}" />
+        <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+    </div>
 
-    <label for="date">Date</label>
-    <input type="date" id="date" th:field="*{date}" />
-    <div class="error" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></div>
+    <div class="form-row">
+        <label for="artist">Artist</label>
+        <input type="text" id="artist" th:field="*{artist}" />
+        <div class="error" th:if="${#fields.hasErrors('artist')}" th:errors="*{artist}"></div>
+    </div>
 
-    <div style="margin-top:12px;">
+    <div class="form-row">
+        <label for="date">Release Date</label>
+        <input type="date" id="date" th:field="*{date}" />
+        <div class="error" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></div>
+    </div>
+
+    <div class="form-row">
+        <label for="categoryId">Category</label>
+        <select id="categoryId" th:field="*{categoryId}">
+            <option value="">-- Chưa phân loại --</option>
+            <option th:each="category : ${categories}"
+                    th:value="${category.id}"
+                    th:text="${category.name}"></option>
+        </select>
+    </div>
+
+    <div class="form-row">
+        <label for="coverImageFile">Cover Image</label>
+        <input type="file" id="coverImageFile" name="coverImageFile" accept="image/*" />
+        <div th:if="${artwork.coverImage != null}" style="margin-top:8px;">
+            <p>Current image:</p>
+            <img th:src="@{/uploads/{name}(name=${artwork.coverImage})}" alt="cover" class="thumb" />
+        </div>
+    </div>
+
+    <div class="form-actions">
         <button type="submit">Save</button>
-        <a th:href="@{/artworks}">Cancel</a>    </div>
+        <a th:href="@{/artworks}">Cancel</a>
+    </div>
 </form>
 
 </body>

@@ -7,7 +7,7 @@ import org.springframework.data.domain.Pageable;
 import java.util.Optional;
 
 public interface ArtworkService {
-    Page<Artwork> listAll(String keyword, Pageable pageable);
+    Page<Artwork> search(String keyword, Long categoryId, Pageable pageable);
 
     Artwork save(Artwork artwork);
 

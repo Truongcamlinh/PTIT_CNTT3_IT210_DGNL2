@@ -3,66 +3,88 @@
 <head>
     <meta charset="UTF-8" />
     <title>Artworks</title>
-    <style>
-        .error { color: red; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 8px; border: 1px solid #ddd; }
-        .pager { margin-top: 12px; }
-        .pager a { margin: 0 4px; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/artwork.css}" />
+    <script th:src="@{/js/confirm.js}"></script>
 </head>
 <body>
 <h1>Artwork Management</h1>
 
-<div>
+<div class="form-row">
+    <a th:href="@{/categories}">Manage Categories</a>
+</div>
+
+<div class="form-row">
     <form th:action="@{/artworks}" method="get">
-        <input type="text" name="keyword" th:value="${keyword}" placeholder="Search by title or artist" />
-        <button type="submit">Search</button>
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="Search by title" />
+        <select name="categoryId">
+            <option value="" th:selected="${selectedCategoryId == ''}">-- All categories --</option>
+            <option th:each="category : ${categories}"
+                    th:value="${category.id}"
+                    th:selected="${selectedCategoryId == category.id.toString()}"
+                    th:text="${category.name}"></option>
+        </select>
+        <button type="submit">Filter</button>
         <a th:href="@{/artworks/new}">Add New Artwork</a>
     </form>
 </div>
 
-<div>
-    <div th:if="${#lists.isEmpty(artworks)}">
-        <p>Hiện chưa có tác phẩm nào trong triển lãm</p>
-    </div>
+<div th:if="${errorMessage}" class="error" th:text="${errorMessage}"></div>
 
-    <div th:if="${!#lists.isEmpty(artworks)}">
-        <table>
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Title</th>
-                <th>Artist</th>
-                <th>Date</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="art : ${artworks}">
-                <td th:text="${art.id}"></td>
-                <td th:text="${art.title}"></td>
-                <td th:text="${art.artist}"></td>
-                <td th:text="${#temporals.format(art.date, 'dd/MM/yyyy')}"></td>
-                <td>
-                    <a th:href="@{'/artworks/' + ${art.id} + '/edit'}">Edit</a>
-                    <form th:action="@{'/artworks/' + ${art.id} + '/delete'}" method="post" style="display:inline" onsubmit="return confirmDelete();">
-                        <button type="submit">Delete</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+<div th:if="${#lists.isEmpty(artworks)}">
+    <p>Hiện chưa có tác phẩm nào trong triển lãm</p>
+</div>
 
-        <div class="pager">
-            <div th:if="${totalPages > 1}">
-                <a th:if="${currentPage > 0}" th:href="@{/artworks(page=${currentPage-1}, keyword=${keyword})}">Previous</a>
-                <span th:each="i : ${#numbers.sequence(0, totalPages-1)}">
-                    <a th:href="@{/artworks(page=${i}, keyword=${keyword})}" th:classappend="${i == currentPage} ? 'current'" th:text="${i+1}"></a>
-                </span>
-                <a th:if="${currentPage < totalPages-1}" th:href="@{/artworks(page=${currentPage+1}, keyword=${keyword})}">Next</a>
-            </div>
-        </div>
+<div th:if="${!#lists.isEmpty(artworks)}">
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Cover</th>
+            <th>Title</th>
+            <th>Artist</th>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="art : ${artworks}">
+            <td th:text="${art.id}"></td>
+            <td>
+                <img th:if="${art.coverImage != null}"
+                     th:src="@{/uploads/{name}(name=${art.coverImage})}"
+                     alt="cover" class="thumb" />
+                <span th:if="${art.coverImage == null}">No image</span>
+            </td>
+            <td th:text="${art.title}"></td>
+            <td th:text="${art.artist}"></td>
+            <td th:text="${#temporals.format(art.date, 'dd/MM/yyyy')}"></td>
+            <td th:text="${art.category != null ? art.category.name : 'Chưa phân loại'}"></td>
+            <td>
+                <a th:href="@{'/artworks/' + ${art.id} + '/edit'}">Edit</a>
+                <form th:action="@{'/artworks/' + ${art.id} + '/delete'}"
+                      method="post"
+                      style="display:inline"
+                      onsubmit="return confirmDelete();">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="pager" th:if="${totalPages > 1}">
+        <a th:if="${currentPage > 0}"
+           th:href="@{/artworks(page=${currentPage - 1}, keyword=${keyword}, categoryId=${selectedCategoryId})}">Trang trước</a>
+
+        <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+            <a th:href="@{/artworks(page=${i}, keyword=${keyword}, categoryId=${selectedCategoryId})}"
+               th:classappend="${i == currentPage} ? ' current' : ''"
+               th:text="${i + 1}"></a>
+        </span>
+
+        <a th:if="${currentPage < totalPages - 1}"
+           th:href="@{/artworks(page=${currentPage + 1}, keyword=${keyword}, categoryId=${selectedCategoryId})}">Trang sau</a>
     </div>
 </div>
 

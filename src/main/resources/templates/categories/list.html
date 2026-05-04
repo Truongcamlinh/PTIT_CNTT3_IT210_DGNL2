@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Categories</title>
+    <link rel="stylesheet" th:href="@{/css/artwork.css}" />
+    <script th:src="@{/js/confirm.js}"></script>
+</head>
+<body>
+<h1>Category Management</h1>
+
+<div class="form-row">
+    <a th:href="@{/artworks}">Back to Artworks</a>
+    <a th:href="@{/categories/new}">Add New Category</a>
+</div>
+
+<div th:if="${#lists.isEmpty(categories)}">
+    <p>Chưa có danh mục nào</p>
+</div>
+
+<div th:if="${!#lists.isEmpty(categories)}">
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="category : ${categories}">
+            <td th:text="${category.id}"></td>
+            <td th:text="${category.name}"></td>
+            <td>
+                <a th:href="@{'/categories/' + ${category.id} + '/edit'}">Edit</a>
+                <form th:action="@{'/categories/' + ${category.id} + '/delete'}"
+                      method="post"
+                      style="display:inline"
+                      onsubmit="return confirmDelete('Bạn có chắc chắn muốn xóa danh mục này?');">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="pager" th:if="${totalPages > 1}">
+        <a th:if="${currentPage > 0}" th:href="@{/categories(page=${currentPage - 1})}">Trang trước</a>
+        <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+            <a th:href="@{/categories(page=${i})}"
+               th:classappend="${i == currentPage} ? ' current' : ''"
+               th:text="${i + 1}"></a>
+        </span>
+        <a th:if="${currentPage < totalPages - 1}" th:href="@{/categories(page=${currentPage + 1})}">Trang sau</a>
+    </div>
+</div>
+</body>
+</html>
+

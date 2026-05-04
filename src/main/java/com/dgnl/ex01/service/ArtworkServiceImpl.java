@@ -21,12 +21,9 @@ public class ArtworkServiceImpl implements ArtworkService {
     }
 
     @Override
-    public Page<Artwork> listAll(String keyword, Pageable pageable) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return repository.findAll(pageable);
-        }
-        String k = keyword.trim();
-        return repository.findByTitleContainingIgnoreCaseOrArtistContainingIgnoreCase(k, k, pageable);
+    public Page<Artwork> search(String keyword, Long categoryId, Pageable pageable) {
+        String normalizedKeyword = (keyword == null || keyword.trim().isEmpty()) ? null : keyword.trim();
+        return repository.search(normalizedKeyword, categoryId, pageable);
     }
 
     @Override

@@ -5,7 +5,9 @@ import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
@@ -29,9 +31,20 @@ public class Artwork {
     @Pattern(regexp = "\\S(.*\\S)?", message = "Artist must not be only whitespace")
     private String artist;
 
-    @NotNull(message = "Date is required")
-    @PastOrPresent(message = "Date cannot be in the future")
+    @NotNull(message = "Release date is required")
+    @PastOrPresent(message = "Release date cannot be in the future")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate date;
 
+    @Column(name = "cover_image")
+    private String coverImage;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
+    @Transient
+    private Long categoryId;
 }
